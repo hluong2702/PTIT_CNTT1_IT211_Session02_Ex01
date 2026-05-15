@@ -1,0 +1,16 @@
+Phần 1 - Phân tích logic
+Nguyên nhân khiến các ứng dụng client không thể phân tích cú pháp dữ liệu từ Web Service getHotProducts() là do phương thức này đang trả về kiểu dữ liệu String thay vì trả về trực tiếp danh sách các đối tượng Product.
+Trong đoạn mã hiện tại:
+return products.toString();
+lệnh toString() chỉ chuyển danh sách products thành một chuỗi văn bản thông thường. Chuỗi này không tuân theo cấu trúc JSON chuẩn mà các ứng dụng frontend hoặc mobile mong đợi để xử lý dữ liệu.
+Trong khi đó, các client thường yêu cầu dữ liệu ở định dạng JSON như:
+[  {    "id": "HP001",    "name": "Áo thun 'Code is Life'",    "price": 199.0  }]
+Tuy nhiên, products.toString() lại tạo ra kết quả dạng chuỗi Java, ví dụ:
+[Product@1a2b3c, Product@4d5e6f]
+hoặc một chuỗi không có cấu trúc JSON hợp lệ. Vì vậy client không thể parse dữ liệu và dẫn đến lỗi khi tích hợp API.
+Ngoài ra, mặc dù lớp đã sử dụng annotation @RestController, Spring Boot chỉ có thể tự động chuyển đổi object Java sang JSON khi phương thức trả về object hoặc collection thực sự, ví dụ List<Product>. Khi trả về String, Spring Boot sẽ hiểu đó chỉ là văn bản thuần và gửi trực tiếp về client mà không thực hiện quá trình chuyển đổi JSON.
+Do đó, lỗi gốc của chương trình nằm ở việc sử dụng:
+products.toString()
+thay vì trả về trực tiếp:
+return products;
+để Spring Boot tự động serialize danh sách sản phẩm sang JSON hợp lệ.
